@@ -1,7 +1,12 @@
 from __future__ import annotations
 import sqlite3
+import threading
 from contextlib import contextmanager
 from app.config import DB_PATH
+
+# 送帧是“读在写片段 → 没有就挑槽 → 入账”的一串动作，必须整串串行化，
+# 否则两帧同时进来会各自挑槽、各自开段，同一台卡上冒出两条在写片段。
+_WRITE_LOCK = threading.RLock()
 
 
 def connect() -> sqlite3.Connection:
@@ -17,8 +22,9 @@ def connect() -> sqlite3.Connection:
 def db():
     conn = connect()
     try:
-        yield conn
-        conn.commit()
+        with _WRITE_LOCK:
+            yield conn
+            conn.commit()
     except Exception:
         conn.rollback()
         raise
@@ -44,6 +50,7 @@ def init_schema(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS segments (
           id INTEGER PRIMARY KEY,
           camera_id INTEGER NOT NULL,
+          ingest_camera_id INTEGER,
           slot_no INTEGER NOT NULL,
           seq INTEGER NOT NULL,
           state TEXT NOT NULL,
@@ -71,4 +78,14 @@ def init_schema(conn: sqlite3.Connection) -> None:
           full_policy TEXT NOT NULL
         );
         """
+    )
+    _ensure_column(conn, "segments", "ingest_camera_id", "INTEGER")
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, decl: str) -> None:
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})")}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+    conn.execute(
+        f"UPDATE {table} SET {column}=camera_id WHERE {column} IS NULL",
     )

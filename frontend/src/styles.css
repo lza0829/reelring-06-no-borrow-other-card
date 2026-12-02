@@ -139,6 +139,30 @@ th { color: var(--muted); font-weight: 700; }
   gap: 1.2rem;
   align-items: center;
 }
+.dial-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.dial-pane {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.7rem;
+  background: #fff;
+}
+.dial-caption {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.receipt {
+  border: 1px dashed var(--magenta);
+  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  background: #fff;
+}
+.receipt p { margin: 0.25rem 0; }
+.receipt-cam { color: var(--magenta-deep); }
+.receipt-note { color: var(--muted); }
 .dial {
   width: 260px;
   height: 260px;
@@ -190,5 +214,5 @@ th { color: var(--muted); font-weight: 700; }
 .tag-已提交 { background: var(--lime); }
 .tag-作废 { color: var(--muted); }
 @media (max-width: 760px) {
-  .dial-wrap { grid-template-columns: 1fr; }
+  .dial-wrap, .dial-row { grid-template-columns: 1fr; }
 }

@@ -24,6 +24,7 @@ export default function Ingest() {
     }
   };
 
+  const sender = cams.find((c) => c.id === cid);
   return (
     <section className="sheet">
       <h2>采集</h2>
@@ -37,11 +38,21 @@ export default function Ingest() {
       </div>
       {err && <p className="err">{err}</p>}
       {last && (
-        <p>
-          片段 {last.seq} 槽 {last.slot_no} · 已写 {last.frames} 帧 ·
-          <span className={`tag tag-${last.state}`}>{last.state}</span>
-          <span className={`tag tag-${last.index_state}`}>{last.index_state}</span>
-        </p>
+        <div className="receipt">
+          <p>
+            采集回执：这一段落在
+            <strong className="receipt-cam">{last.camera_name}</strong>
+            （{last.card_label}）槽 <span className="mono">{last.slot_no}</span>
+            {sender && last.camera_name !== sender.name && (
+              <span className="receipt-note"> · 本卡满，改记到这里</span>
+            )}
+          </p>
+          <p>
+            片段 {last.seq} · 已写 {last.frames} 帧 ·
+            <span className={`tag tag-${last.state}`}>{last.state}</span>
+            <span className={`tag tag-${last.index_state}`}>{last.index_state}</span>
+          </p>
+        </div>
       )}
     </section>
   );
